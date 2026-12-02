@@ -362,6 +362,13 @@ function getMonthlySpendingForecast(fromDate=today){
   const projectedBalance=getCashBalanceThrough(start);
   const startingBalance=projectedBalance;
   const events=getCashFlowEvents(addDays(start,1),end);
+  // Recorded purchases reduce the main available-to-spend figure too.
+  // Keep them as expenses in the forecast so overspending can show as negative.
+  (spendingHistory||[]).forEach(item=>{
+    if(!item||!item.date||!(Number(item.amount)>0))return;
+    const purchaseDate=startOfDay(dateFromKey(item.date));
+    if(purchaseDate>=start&&purchaseDate<end)events.push({date:purchaseDate,type:"expense",name:item.description||"Extra purchase",amount:Number(item.amount),purchase:true});
+  });
   let month=new Date(start.getFullYear(),start.getMonth()-1,1);
   while(month<end){
     getPayDatesForCalendar(month.getFullYear(),month.getMonth()).forEach(payday=>{
@@ -376,7 +383,7 @@ function getMonthlySpendingForecast(fromDate=today){
     projected+=event.type==="income"?Number(event.amount||0):-Number(event.amount||0);
     if(projected<minimum){minimum=projected;limitingEvent=event;}
   });
-  return{safeToSpend:Math.max(0,minimum),minimum,limitingEvent,end,events,startingBalance,projectedBalance,allowance};
+  return{safeToSpend:minimum,minimum,limitingEvent,end,events,startingBalance,projectedBalance,allowance};
 }
 function calculateSafeToSpendOn(date){
   const selected=startOfDay(date);
@@ -398,7 +405,7 @@ function renderSpendingOverview(){
   const reserve=Math.max(0,forecast.startingBalance-safeToSpend);
   const safeEl=document.getElementById("safeToSpend"),cashEl=document.getElementById("cashAvailableNow"),reserveEl=document.getElementById("reservedForBills");
   const totalAvailableToSpend=safeToSpend;
-  if(safeEl)safeEl.textContent=formatMoney(totalAvailableToSpend);
+  if(safeEl){safeEl.textContent=formatMoney(totalAvailableToSpend);safeEl.style.color=totalAvailableToSpend<0?"#b42318":"#2f7d50"}
   const safeCaption=document.querySelector("#spendingOverview .small-note");
   if(safeCaption){
     const limit=forecast.limitingEvent;
