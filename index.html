@@ -30,6 +30,10 @@
     .card-backup{background:linear-gradient(135deg,rgba(255,255,255,.96),rgba(255,224,138,.42));border-top-color:#c58d42}
     .selected-day-box{border:1px solid rgba(75,105,88,.22);border-left:4px solid #79ad91;box-shadow:0 3px 10px rgba(43,67,55,.045)}
     .selected-day-box h3{padding-bottom:6px;border-bottom:1px solid rgba(75,105,88,.18)}
+    .purchase-section{background:linear-gradient(145deg,rgba(248,239,255,.98),rgba(238,230,250,.94));border:2px solid rgba(139,103,181,.34);border-left:6px solid #9872bd}
+    .purchase-section h3{border-bottom-color:rgba(139,103,181,.28);color:#594275}
+    .protected-bills-section{background:linear-gradient(145deg,rgba(231,248,250,.98),rgba(224,241,250,.95));border:2px solid rgba(75,145,166,.32);border-left:6px solid #5799ad}
+    .protected-bills-section h3{border-bottom-color:rgba(75,145,166,.28);color:#315f70}
     .section-title{margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:1.2rem}
     .small-note{color:var(--muted);font-size:.84rem;line-height:1.35;margin:5px 0 0}
     .pill{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:7px 11px;font-size:.78rem;font-weight:800;background:rgba(255,255,255,.75);color:var(--green-dark);border:1px solid rgba(59,127,90,.16);white-space:nowrap}
@@ -82,7 +86,7 @@
     <div class="summary-box"><span>Projected balance after today's scheduled activity</span><strong id="cashAvailableNow">$160.00</strong></div>
     <div class="summary-box"><span>Protected for future bills</span><strong id="reservedForBills">$0.00</strong></div>
   </div>
-  <div class="selected-day-box" style="margin-top:14px">
+  <div class="selected-day-box purchase-section" style="margin-top:14px">
     <h3>Subtract a purchase</h3>
     <p class="small-note">Enter what you spent and it will come off your available money.</p>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
@@ -93,7 +97,7 @@
     <p id="spendStatus" class="small-note" aria-live="polite"></p>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px"><h4 style="margin:0">Recorded purchases</h4><button type="button" id="toggleRecentSpending" class="secondary-btn" aria-expanded="false" style="padding:6px 12px;font-size:.85rem">View All</button></div><p class="small-note">Purchases from the last 14 days. Older purchases stay included in your balance calculations but drop off this list.</p><ul class="mini-list" id="recentSpendingList" hidden><li><span>No purchases in the last 14 days</span></li></ul>
   </div>
-  <div class="selected-day-box">
+  <div class="selected-day-box protected-bills-section">
     <h3>Upcoming bills to protect</h3>
     <ul class="mini-list" id="protectedBillsList"><li><span>—</span><span>Loading bills</span><strong>—</strong></li></ul>
   </div>
