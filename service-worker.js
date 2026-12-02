@@ -1,4 +1,4 @@
-const CACHE_NAME = "my-bills-cache-v63";
+const CACHE_NAME = "my-bills-cache-v64";
 
 const FILES_TO_CACHE = [
   "./",
