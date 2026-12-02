@@ -70,7 +70,13 @@
     .backup-box{background:rgba(255,255,255,.6);border-radius:17px;padding:11px;margin-top:10px}.file-input{padding:10px;background:rgba(255,255,255,.72)}
     @media (min-width:700px){body{padding:22px}.form-grid{grid-template-columns:repeat(2,1fr)}.full-width{grid-column:1/-1}.bill-actions{flex-direction:row}}
     @media (max-width:430px){body{padding:10px;padding-bottom:28px}.card{padding:13px;border-radius:22px}.top-header h1{font-size:2rem}.day{min-height:50px;border-radius:14px;padding:5px 4px}.two-col,.three-col,.summary-row{grid-template-columns:1fr}.bill-lines li{grid-template-columns:48px 1fr auto;font-size:.82rem}}
-  </style>
+  
+    /* Stronger specificity and later placement ensure these two panels keep their distinct fills. */
+    .selected-day-box.purchase-section{background:linear-gradient(145deg,#f4eaff,#e9dcf8)!important;border:2px solid #b99bd8!important;border-left:7px solid #8052aa!important}
+    .selected-day-box.purchase-section h3{color:#573575;border-bottom:2px solid #d4c0e8}
+    .selected-day-box.protected-bills-section{background:linear-gradient(145deg,#e3f5fa,#d5eaf4)!important;border:2px solid #8ab9ca!important;border-left:7px solid #367f9a!important}
+    .selected-day-box.protected-bills-section h3{color:#28596b;border-bottom:2px solid #b5d6e1}
+</style>
 </head>
 <body>
 <main class="app">
@@ -362,13 +368,6 @@ function getMonthlySpendingForecast(fromDate=today){
   const projectedBalance=getCashBalanceThrough(start);
   const startingBalance=projectedBalance;
   const events=getCashFlowEvents(addDays(start,1),end);
-  // Recorded purchases reduce the main available-to-spend figure too.
-  // Keep them as expenses in the forecast so overspending can show as negative.
-  (spendingHistory||[]).forEach(item=>{
-    if(!item||!item.date||!(Number(item.amount)>0))return;
-    const purchaseDate=startOfDay(dateFromKey(item.date));
-    if(purchaseDate>=start&&purchaseDate<end)events.push({date:purchaseDate,type:"expense",name:item.description||"Extra purchase",amount:Number(item.amount),purchase:true});
-  });
   let month=new Date(start.getFullYear(),start.getMonth()-1,1);
   while(month<end){
     getPayDatesForCalendar(month.getFullYear(),month.getMonth()).forEach(payday=>{
@@ -383,7 +382,7 @@ function getMonthlySpendingForecast(fromDate=today){
     projected+=event.type==="income"?Number(event.amount||0):-Number(event.amount||0);
     if(projected<minimum){minimum=projected;limitingEvent=event;}
   });
-  return{safeToSpend:minimum,minimum,limitingEvent,end,events,startingBalance,projectedBalance,allowance};
+  return{safeToSpend:Math.max(0,minimum),minimum,limitingEvent,end,events,startingBalance,projectedBalance,allowance};
 }
 function calculateSafeToSpendOn(date){
   const selected=startOfDay(date);
@@ -405,7 +404,7 @@ function renderSpendingOverview(){
   const reserve=Math.max(0,forecast.startingBalance-safeToSpend);
   const safeEl=document.getElementById("safeToSpend"),cashEl=document.getElementById("cashAvailableNow"),reserveEl=document.getElementById("reservedForBills");
   const totalAvailableToSpend=safeToSpend;
-  if(safeEl){safeEl.textContent=formatMoney(totalAvailableToSpend);safeEl.style.color=totalAvailableToSpend<0?"#b42318":"#2f7d50"}
+  if(safeEl)safeEl.textContent=formatMoney(totalAvailableToSpend);
   const safeCaption=document.querySelector("#spendingOverview .small-note");
   if(safeCaption){
     const limit=forecast.limitingEvent;
