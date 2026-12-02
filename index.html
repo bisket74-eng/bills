@@ -21,13 +21,15 @@
     body{padding:14px;padding-bottom:34px}button,input,select,textarea{font:inherit}button{cursor:pointer}
     .app{width:100%;max-width:860px;margin:0 auto}.top-header{text-align:center;padding:22px 12px 16px}
     .top-header h1{margin:0;font-size:2.35rem;line-height:1;letter-spacing:-1px}.top-header p{margin:9px 0 0;color:var(--muted);font-size:.98rem}
-    .card{background:var(--card);border:1px solid rgba(255,255,255,.85);box-shadow:var(--shadow);border-radius:var(--radius);padding:16px;margin:14px 0;backdrop-filter:blur(12px);overflow:hidden}
-    .card-calendar{background:linear-gradient(135deg,rgba(234,251,231,.92),rgba(232,244,255,.88))}
-    .card-next{background:linear-gradient(135deg,rgba(255,248,220,.92),rgba(232,244,255,.86))}
-    .card-bills{background:linear-gradient(135deg,rgba(255,255,255,.88),rgba(221,208,255,.42))}
-    .card-add{background:linear-gradient(135deg,rgba(255,246,250,.92),rgba(234,251,231,.86))}
-    .card-setup{background:linear-gradient(135deg,rgba(232,244,255,.92),rgba(255,244,217,.84))}
-    .card-backup{background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(255,224,138,.36))}
+    .card{background:var(--card);border:1px solid rgba(255,255,255,.9);box-shadow:var(--shadow);border-radius:var(--radius);padding:16px;margin:14px 0;backdrop-filter:blur(12px);overflow:hidden;border-top:5px solid rgba(59,127,90,.55)}
+    .card-calendar{background:linear-gradient(135deg,rgba(234,251,231,.96),rgba(232,244,255,.9));border-top-color:#59a979}
+    .card-next{background:linear-gradient(135deg,rgba(255,248,220,.96),rgba(232,244,255,.9));border-top-color:#d4a943}
+    .card-bills{background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(221,208,255,.48));border-top-color:#9981c9}
+    .card-add{background:linear-gradient(135deg,rgba(255,246,250,.96),rgba(234,251,231,.9));border-top-color:#d58eaa}
+    .card-setup{background:linear-gradient(135deg,rgba(232,244,255,.96),rgba(255,244,217,.9));border-top-color:#6f9fc4}
+    .card-backup{background:linear-gradient(135deg,rgba(255,255,255,.96),rgba(255,224,138,.42));border-top-color:#c58d42}
+    .selected-day-box{border:1px solid rgba(75,105,88,.22);border-left:4px solid #79ad91;box-shadow:0 3px 10px rgba(43,67,55,.045)}
+    .selected-day-box h3{padding-bottom:6px;border-bottom:1px solid rgba(75,105,88,.18)}
     .section-title{margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:1.2rem}
     .small-note{color:var(--muted);font-size:.84rem;line-height:1.35;margin:5px 0 0}
     .pill{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:7px 11px;font-size:.78rem;font-weight:800;background:rgba(255,255,255,.75);color:var(--green-dark);border:1px solid rgba(59,127,90,.16);white-space:nowrap}
@@ -218,6 +220,7 @@ async function recordSpending(){
   spendingHistory.unshift(entry);status.textContent="Saving purchase…";
   try{await saveSpendingHistory()}catch(error){spendingHistory=spendingHistory.filter(item=>item.id!==entry.id);status.textContent="Could not save this purchase. No deduction was recorded. "+(error.message||"Storage unavailable.");return}
   document.getElementById("spendAmount").value="";
+  document.getElementById("spendDescription").value="";
   status.textContent=formatMoney(amount)+" saved. "+spendingHistory.length+" purchase record(s) saved.";render();
 }
 function occurrenceKey(bill,dueDate){return `${bill.id}::${dateKey(dueDate)}`}
