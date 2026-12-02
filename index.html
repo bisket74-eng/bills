@@ -89,7 +89,7 @@
       <button id="recordSpendBtn" type="button" class="primary-btn">Subtract</button>
     </div>
     <p id="spendStatus" class="small-note" aria-live="polite"></p>
-    <h4 style="margin:14px 0 6px">Recorded extra purchases</h4><p class="small-note">Each entry is counted once in your projected balance. You can remove an accidental duplicate here.</p><ul class="mini-list" id="recentSpendingList"><li><span>No extra purchases recorded</span></li></ul>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px"><h4 style="margin:0">Recorded purchases</h4><button type="button" id="toggleRecentSpending" class="secondary-btn" aria-expanded="false" style="padding:6px 12px;font-size:.85rem">View All</button></div><p class="small-note">Purchases from the last 14 days. Older purchases stay included in your balance calculations but drop off this list.</p><ul class="mini-list" id="recentSpendingList" hidden><li><span>No purchases in the last 14 days</span></li></ul>
   </div>
   <div class="selected-day-box">
     <h3>Upcoming bills to protect</h3>
@@ -180,6 +180,7 @@ let paidOccurrences=loadPaidOccurrences();
 const PAYMENT_DATES_KEY="billTracker.paymentDates.v1";
 let paymentDateOverrides=loadPaymentDateOverrides();
 let spendingHistory=[];
+let showRecentSpending=false;
 
 function startOfDay(date){return new Date(date.getFullYear(),date.getMonth(),date.getDate())}
 function dateKey(date){return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`}
@@ -410,7 +411,15 @@ function renderSpendingOverview(){
   if(calendarSafeEl)calendarSafeEl.textContent=selectedDate<today?"—":formatMoney(selectedSafe);
   if(calendarSafeLabel)calendarSafeLabel.textContent=selectedIsToday?"Available to spend right now":`Available to spend on ${formatShortDate(selectedDate)}`;
   const recent=document.getElementById("recentSpendingList");
-  if(recent){const entries=spendingHistory.map((item,index)=>({item,index}));recent.innerHTML=entries.length?entries.map(({item,index})=>`<li style="display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center"><span>${formatShortDate(dateFromKey(item.date))} · ${escapeHtml(item.description||"Extra purchase")}</span><strong>−${formatMoney(item.amount)}</strong>${item.time?`<span class="small-note" style="grid-column:1/-1">${new Date(item.time).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}</span>`:""}<button type="button" class="secondary-btn" data-remove-spend="${index}" style="grid-column:1/-1;justify-self:start;padding:5px 10px;font-size:.8rem">Remove this entry</button></li>`).join(""):`<li><span>No extra purchases recorded</span></li>`;recent.querySelectorAll("[data-remove-spend]").forEach(button=>button.addEventListener("click",async()=>{const index=Number(button.dataset.removeSpend);if(!Number.isInteger(index)||!spendingHistory[index])return;const removed=spendingHistory.splice(index,1)[0];render();document.getElementById("spendStatus").textContent="Purchase removed.";try{await saveSpendingHistory()}catch(error){spendingHistory.splice(Math.min(index,spendingHistory.length),0,removed);document.getElementById("spendStatus").textContent="Could not save removal: "+error.message;render()}}));}
+  if(recent){
+    const cutoff=addDays(today,-13);
+    const entries=spendingHistory.map((item,index)=>({item,index})).filter(({item})=>{const d=startOfDay(dateFromKey(item.date));return d>=cutoff&&d<=today}).sort((a,b)=>(b.item.time||"").localeCompare(a.item.time||""));
+    recent.hidden=!showRecentSpending;
+    const toggle=document.getElementById("toggleRecentSpending");
+    if(toggle){toggle.textContent=showRecentSpending?"Hide":"View All";toggle.setAttribute("aria-expanded",String(showRecentSpending));toggle.onclick=()=>{showRecentSpending=!showRecentSpending;renderSpendingOverview()}}
+    recent.innerHTML=entries.length?entries.map(({item,index})=>`<li style="display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center"><span>${formatShortDate(dateFromKey(item.date))} · ${escapeHtml(item.description||"Extra purchase")}</span><strong>−${formatMoney(item.amount)}</strong>${item.time?`<span class="small-note" style="grid-column:1/-1">${new Date(item.time).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}</span>`:""}<button type="button" class="secondary-btn" data-remove-spend="${index}" style="grid-column:1/-1;justify-self:start;padding:5px 10px;font-size:.8rem">Remove this entry</button></li>`).join(""):`<li><span>No purchases in the last 14 days</span></li>`;
+    recent.querySelectorAll("[data-remove-spend]").forEach(button=>button.addEventListener("click",async()=>{const index=Number(button.dataset.removeSpend);if(!Number.isInteger(index)||!spendingHistory[index])return;const removed=spendingHistory.splice(index,1)[0];render();document.getElementById("spendStatus").textContent="Purchase removed.";try{await saveSpendingHistory()}catch(error){spendingHistory.splice(Math.min(index,spendingHistory.length),0,removed);document.getElementById("spendStatus").textContent="Could not save removal: "+error.message;render()}}));
+  }
   const list=document.getElementById("protectedBillsList");
   if(list){
     const upcoming=events.filter(e=>e.type==="expense").slice(0,6);
